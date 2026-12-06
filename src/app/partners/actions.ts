@@ -25,5 +25,5 @@ export async function subscribe(form: FormData) {
   const p = Sub.safeParse(Object.fromEntries(form));
   if (!p.success) redirect(q("/partners", { error: p.error.issues[0].message }));
   await run("INSERT OR IGNORE INTO newsletter_subscribers (email, organisation) VALUES (?, ?)", [p.data.email, p.data.organisation]);
-  redirect(q("/partners", { ok: "Subscribed to the GradLink SG employer newsletter." }));
+  redirect(q("/partners", { ok: "Subscribed to the Blank Canvas employer newsletter." }));
 }

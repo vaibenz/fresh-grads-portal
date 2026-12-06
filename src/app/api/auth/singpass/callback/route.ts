@@ -32,7 +32,7 @@ export async function GET(req: Request) {
 
   // Eligibility gate. Nothing about ineligible users is stored.
   if (!isCitizenOrPr(nric)) {
-    return fail("GradLink SG is open to Singapore Citizens and Permanent Residents only. FIN holders are not eligible.");
+    return fail("Blank Canvas is open to Singapore Citizens and Permanent Residents only. FIN holders are not eligible.");
   }
 
   const hash = hashNric(nric);

@@ -1,4 +1,4 @@
-# GradLink SG
+# Blank Canvas
 
 A career portal for Singapore Citizen and Permanent Resident fresh graduates. Users log in with Singpass, receive free tokens every day, and spend them on mentoring from retirees, industry talks and a startup community. The portal also builds resumes with AI, takes startup funding applications (collateral in exchange for equity), and runs an opt in talent pool for employers.
 

@@ -10,7 +10,7 @@ let ready: Promise<void> | null = null;
 function rawClient(): Client {
   if (!client) {
     client = createClient({
-      url: process.env.DATABASE_URL ?? "file:gradlink.db",
+      url: process.env.DATABASE_URL ?? "file:blankcanvas.db",
       authToken: process.env.DATABASE_AUTH_TOKEN,
     });
   }

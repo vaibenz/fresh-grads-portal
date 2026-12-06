@@ -11,7 +11,7 @@ export function Logo() {
         <circle cx="24" cy="11" r="2.5" fill="#f5b400" />
       </svg>
       <span className="text-lg font-bold tracking-tight">
-        GradLink <span className="text-brand">SG</span>
+        Blank <span className="text-brand">Canvas</span>
       </span>
     </span>
   );
@@ -34,7 +34,7 @@ export async function SiteHeader() {
   return (
     <header className="border-b border-line bg-white">
       <div className="container-gl flex flex-wrap items-center justify-between gap-4 py-3">
-        <Link href={user ? "/dashboard" : "/"} className="no-underline hover:no-underline" aria-label="GradLink SG home">
+        <Link href={user ? "/dashboard" : "/"} className="no-underline hover:no-underline" aria-label="Blank Canvas home">
           <Logo />
         </Link>
         <div className="flex items-center gap-3 text-sm">

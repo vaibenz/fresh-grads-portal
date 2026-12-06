@@ -21,10 +21,10 @@ export async function completeOnboarding(form: FormData) {
   if (!parsed.success) redirect(q("/onboarding", { error: parsed.error.issues[0].message }));
   const d = parsed.data;
   if (!isFreshGrad(d.grad_year)) {
-    redirect(q("/onboarding", { error: "GradLink SG is for fresh graduates: graduated in the last 2 years or graduating within the next year." }));
+    redirect(q("/onboarding", { error: "Blank Canvas is for fresh graduates: graduated in the last 2 years or graduating within the next year." }));
   }
   await run("UPDATE users SET name = ?, email = ?, university = ?, course = ?, grad_year = ?, onboarded = 1 WHERE id = ?", [
     d.name, d.email, d.university, d.course, d.grad_year, user.id,
   ]);
-  redirect(q("/dashboard", { ok: "Welcome to GradLink SG. Your first daily tokens are in." }));
+  redirect(q("/dashboard", { ok: "Welcome to Blank Canvas. Your first daily tokens are in." }));
 }

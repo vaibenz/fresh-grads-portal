@@ -6,7 +6,7 @@ export const metadata = { title: "Privacy statement" };
 export default function Privacy() {
   return (
     <>
-      <PageHeader title="Privacy statement" intro="How GradLink SG collects, uses and protects your personal data under Singapore's Personal Data Protection Act 2012 (PDPA)." />
+      <PageHeader title="Privacy statement" intro="How Blank Canvas collects, uses and protects your personal data under Singapore's Personal Data Protection Act 2012 (PDPA)." />
       <div className="container-gl max-w-3xl space-y-6 py-8">
         <section className="card space-y-3">
           <h2>What we collect</h2>
@@ -25,7 +25,7 @@ export default function Privacy() {
         </section>
         <section className="card space-y-3">
           <h2>Your rights</h2>
-          <p>You may ask to access or correct your data, or to delete your account, by contacting our Data Protection Officer at dpo@gradlink.example.</p>
+          <p>You may ask to access or correct your data, or to delete your account, by contacting our Data Protection Officer at dpo@blankcanvas.example.</p>
         </section>
       </div>
     </>

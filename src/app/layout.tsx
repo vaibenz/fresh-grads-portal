@@ -4,7 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
-  title: { default: "GradLink SG", template: "%s | GradLink SG" },
+  title: { default: "Blank Canvas", template: "%s | Blank Canvas" },
   description: "Career portal for Singapore Citizen and PR fresh graduates: mentors, resumes, industry talks, a startup community and startup funding.",
 };
 
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="border-t border-line bg-ink text-sm text-white">
           <div className="container-gl grid gap-6 py-10 sm:grid-cols-3">
             <div>
-              <p className="font-semibold">GradLink SG</p>
+              <p className="font-semibold">Blank Canvas</p>
               <p className="mt-1 text-white/75">Helping Singapore&rsquo;s fresh graduates take their first step.</p>
             </div>
             <ul className="space-y-1">
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <li><Link className="text-white" href="/partners">For employers</Link></li>
             </ul>
             <p className="text-white/75">
-              GradLink SG is an independent project. It is not a Singapore Government website and is not affiliated with Singpass or GovTech.
+              Blank Canvas is an independent project. It is not a Singapore Government website and is not affiliated with Singpass or GovTech.
             </p>
           </div>
         </footer>

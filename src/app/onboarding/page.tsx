@@ -26,7 +26,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           <div className="mb-6 flex gap-3">
             <input id="pdpa" name="pdpa" type="checkbox" required className="mt-1 h-5 w-5" />
             <label htmlFor="pdpa">
-              I have read the <Link href="/privacy">privacy statement</Link> and agree to GradLink SG using my details to run my account.
+              I have read the <Link href="/privacy">privacy statement</Link> and agree to Blank Canvas using my details to run my account.
             </label>
           </div>
           <SubmitButton>Continue</SubmitButton>

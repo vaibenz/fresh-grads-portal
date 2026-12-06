@@ -19,7 +19,7 @@ export const LIMITS = {
 export const TIMEZONE = "Asia/Singapore";
 
 /** Bumped whenever the talent pool consent wording changes, so the log records which text was agreed to. */
-export const CONSENT_VERSION = "talent-pool-v1";
+export const CONSENT_VERSION = "talent-pool-v2";
 
 export const CONSENT_TEXT =
-  "I agree that GradLink SG may show my talent profile (name, university, course, graduation year, headline, skills, desired roles and contact email) to verified employer partners for recruitment purposes. I can withdraw at any time, after which partners can no longer see my profile. My NRIC and Singpass details are never shared.";
+  "I agree that Blank Canvas may show my talent profile (name, university, course, graduation year, headline, skills, desired roles and contact email) to verified employer partners for recruitment purposes. I can withdraw at any time, after which partners can no longer see my profile. My NRIC and Singpass details are never shared.";

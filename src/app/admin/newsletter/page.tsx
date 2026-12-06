@@ -16,7 +16,7 @@ export default async function Newsletter({ searchParams }: { searchParams: Promi
   );
   const total = (await one<{ n: number }>("SELECT COUNT(*) AS n FROM talent_profiles WHERE opted_in = 1"))?.n ?? 0;
   const issues = await all<{ subject: string; recipients: number; delivery: string; created_at: string }>("SELECT subject, recipients, delivery, created_at FROM newsletter_issues ORDER BY id DESC LIMIT 20");
-  const draft = `This month on GradLink SG\n\n${total} Singpass verified graduates are open to opportunities.\n${byCourse.map((c) => `${c.course}: ${c.grads}`).join("\n") || "(Course breakdown appears once a course has 5 or more graduates.)"}\n\nSign in to the partner portal to view profiles.`;
+  const draft = `This month on Blank Canvas\n\n${total} Singpass verified graduates are open to opportunities.\n${byCourse.map((c) => `${c.course}: ${c.grads}`).join("\n") || "(Course breakdown appears once a course has 5 or more graduates.)"}\n\nSign in to the partner portal to view profiles.`;
 
   return (
     <>
@@ -24,7 +24,7 @@ export default async function Newsletter({ searchParams }: { searchParams: Promi
       <div className="container-gl grid gap-6 py-8 lg:grid-cols-[1.5fr_1fr]">
         <form action={sendNewsletter} className="card">
           <Flash sp={sp} />
-          <Field label="Subject" name="subject" required defaultValue="GradLink SG: graduate talent update" />
+          <Field label="Subject" name="subject" required defaultValue="Blank Canvas: graduate talent update" />
           <Field label="Body" name="body" rows={12} required defaultValue={draft} />
           <SubmitButton>Send to {subs} subscribers</SubmitButton>
         </form>

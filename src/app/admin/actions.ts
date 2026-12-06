@@ -100,7 +100,7 @@ export async function sendNewsletter(form: FormData) {
     const res = await fetch("https://api.resend.com/emails/batch", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(subs.map((s) => ({ from, to: [s.email], subject, text: `${body}\n\nYou are receiving this because you subscribed at GradLink SG.` }))),
+      body: JSON.stringify(subs.map((s) => ({ from, to: [s.email], subject, text: `${body}\n\nYou are receiving this because you subscribed at Blank Canvas.` }))),
     });
     delivery = res.ok ? "sent via Resend" : `Resend error ${res.status}`;
   }
