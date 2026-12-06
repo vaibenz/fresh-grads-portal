@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply bg-canvas text-ink antialiased; }
+  body { @apply min-h-screen flex flex-col; font-size: 1rem; line-height: 1.6; }
+  h1 { @apply text-3xl font-bold tracking-tight; }
+  h2 { @apply text-xl font-semibold; }
+  h3 { @apply text-lg font-semibold; }
+  a { @apply text-brand underline-offset-2; }
+  a:hover { @apply underline; }
+  :focus-visible { outline: 3px solid #f5b400; outline-offset: 2px; }
+}
+
+@layer components {
+  .container-gl { @apply mx-auto w-full max-w-content px-4 sm:px-6; }
+  .card { @apply rounded-lg border border-line bg-white p-5 sm:p-6; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn:hover { @apply no-underline; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-secondary { @apply btn border border-brand bg-white text-brand hover:bg-brand-light; }
+  .btn-danger { @apply btn bg-accent text-white hover:opacity-90; }
+  .label { @apply mb-1 block font-semibold; }
+  .hint { @apply mb-2 block text-sm text-ink-soft; }
+  .input { @apply block w-full rounded-md border border-ink-faint bg-white px-3 py-2 text-ink placeholder:text-ink-faint focus:border-brand; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .table-gl { @apply w-full border-collapse text-left text-sm; }
+  .table-gl th { @apply border-b-2 border-line px-3 py-2 font-semibold; }
+  .table-gl td { @apply border-b border-line px-3 py-2 align-top; }
+}
+
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  html, body { background: white; }
+}
