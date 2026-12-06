@@ -2,6 +2,8 @@
 
 A career portal for Singapore Citizen and Permanent Resident fresh graduates. Users log in with Singpass, receive free tokens every day, and spend them on mentoring from retirees, industry talks and a startup community. The portal also builds resumes with AI, takes startup funding applications (collateral in exchange for equity), and runs an opt in talent pool for employers.
 
+**Live demo:** https://blank-canvas-sigma.vercel.app (test logins, not real Singpass)
+
 ![Home page](docs/home.png)
 
 ## Features
