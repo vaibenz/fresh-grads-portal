@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { one, run, withTx } from "@/lib/db";
 import { InsufficientTokensError, spend } from "@/lib/tokens";
 import { q } from "@/components/ui";
+import { isPlus } from "@/lib/plans";
+import { mentorPrice } from "@/lib/rules";
 
 const Booking = z.object({
   mentorId: z.coerce.number().int().positive(),
@@ -19,17 +21,19 @@ export async function bookMentor(form: FormData) {
   if (!parsed.success) redirect(q(back, { error: parsed.error.issues[0].message }));
   const d = parsed.data;
 
+  const plus = await isPlus(user.id);
   let message: { ok?: string; error?: string };
   try {
     message = await withTx(async (tx) => {
       const m = await one<{ name: string; rate_tokens: number }>("SELECT name, rate_tokens FROM mentors WHERE id = ? AND active = 1", [d.mentorId], tx);
       if (!m) return { error: "That mentor is not taking bookings." };
+      const price = mentorPrice(m.rate_tokens, plus);
       const r = await run(
-        "INSERT INTO mentor_bookings (user_id, mentor_id, topic, preferred_slot, tokens) VALUES (?, ?, ?, ?, ?)",
-        [user.id, d.mentorId, d.topic, d.preferred_slot, m.rate_tokens],
+        "INSERT INTO mentor_bookings (user_id, mentor_id, topic, preferred_slot, tokens, priority) VALUES (?, ?, ?, ?, ?, ?)",
+        [user.id, d.mentorId, d.topic, d.preferred_slot, price, plus ? 1 : 0],
         tx,
       );
-      await spend(tx, user.id, m.rate_tokens, `Mentor session with ${m.name}`, `booking:${r.lastInsertRowid}`);
+      await spend(tx, user.id, price, `Mentor session with ${m.name}`, `booking:${r.lastInsertRowid}`);
       return { ok: `Request sent to ${m.name}. We will email you once the session is confirmed.` };
     });
   } catch (e) {

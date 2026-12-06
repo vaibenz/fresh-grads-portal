@@ -18,6 +18,7 @@ A career portal for Singapore Citizen and Permanent Resident fresh graduates. Us
 | Startup community | Members only forum. A monthly pass costs your entire token balance (minimum 200). |
 | Startup funding | Founders request S$5k to S$100k, offer 1% to 49% equity and pledge collateral. The admin view computes pre and post money valuation and collateral cover, and records offers. |
 | Talent pool | Graduates opt in with explicit, versioned consent. Employers sign in with an access code and see only opted in profiles. Every view is logged and shown to the graduate. |
+| Paid plans | Grads stay free. **Plus** (S$5.90/month) gives 15 resume builds a day, 20% off mentors and priority mentor requests, but never extra tokens, so the community pass is still earned. Employers get **Starter** (free, 10 profile reveals a month) or **Pro** (S$99/month, unlimited). Plan changes are audit logged. |
 | Employer newsletter | Admin sends issues to subscribed employers through Resend. Content uses aggregated statistics only, with groups under 5 suppressed. |
 
 ## Design standard
@@ -87,6 +88,10 @@ python3 e2e/flow.py                     # in another
 3. Add the Turso integration from Vercel's Storage tab so data persists. Without it the demo still runs, but data resets whenever the server sleeps.
 
 With `SINGPASS_MODE` unset the site runs in demo mode: a banner says so, logins use the test personas above, and the demo admin and employer code are enabled.
+
+## Taking payments
+
+Set `PLUS_PAYMENT_LINK` and `EMPLOYER_PRO_PAYMENT_LINK` to hosted checkout links (for example Stripe Payment Links, no code needed). Upgrade buttons then go to checkout, and an admin activates the plan at `/admin/plans`. Next step for automation: a payment webhook that calls `grantPlus` / `grantPro`. In demo mode with no links set, upgrades are instant and free and the page says so.
 
 ## Going live with Singpass
 

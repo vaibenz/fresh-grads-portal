@@ -1,4 +1,11 @@
 // Idempotent schema. Runs once per server process on first DB access.
+/** Columns added after launch. Applied in order; "duplicate column" means already applied. */
+export const MIGRATIONS = [
+  "ALTER TABLE users ADD COLUMN plus_until TEXT",
+  "ALTER TABLE partners ADD COLUMN pro_until TEXT",
+  "ALTER TABLE mentor_bookings ADD COLUMN priority INTEGER NOT NULL DEFAULT 0",
+];
+
 export const SCHEMA = `
 PRAGMA foreign_keys = ON;
 
@@ -176,6 +183,27 @@ CREATE TABLE IF NOT EXISTS partner_profile_views (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   partner_id INTEGER NOT NULL REFERENCES partners(id),
   user_id TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Free employers reveal a limited number of graduates a month. Once revealed, stays revealed.
+CREATE TABLE IF NOT EXISTS partner_reveals (
+  partner_id INTEGER NOT NULL REFERENCES partners(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
+  month TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (partner_id, user_id)
+);
+
+-- Audit trail of plan changes (upgrades, admin grants, cancellations).
+CREATE TABLE IF NOT EXISTS plan_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  subject_type TEXT NOT NULL CHECK (subject_type IN ('user','partner')),
+  subject_id TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  action TEXT NOT NULL,
+  until TEXT,
+  source TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

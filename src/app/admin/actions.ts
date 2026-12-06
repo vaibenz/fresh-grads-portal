@@ -5,6 +5,8 @@ import { requireAdmin } from "@/lib/auth";
 import { all, one, run, withTx } from "@/lib/db";
 import { refund } from "@/lib/tokens";
 import { q } from "@/components/ui";
+import { sha256 } from "@/lib/crypto";
+import { cancelPlus, cancelPro, grantPlus, grantPro } from "@/lib/plans";
 
 export async function setBookingStatus(form: FormData) {
   await requireAdmin();
@@ -106,4 +108,36 @@ export async function sendNewsletter(form: FormData) {
   }
   await run("INSERT INTO newsletter_issues (subject, body, recipients, delivery) VALUES (?, ?, ?, ?)", [subject, body, subs.length, delivery]);
   redirect(q("/admin/newsletter", { ok: `Issue saved for ${subs.length} subscribers: ${delivery}.` }));
+}
+
+const NewPartner = z.object({
+  name: z.string().trim().min(2, "Enter the organisation name").max(120),
+  code: z.string().min(12, "Access codes must be at least 12 characters").max(200),
+});
+
+export async function addPartner(form: FormData) {
+  await requireAdmin();
+  const p = NewPartner.safeParse(Object.fromEntries(form));
+  if (!p.success) redirect(q("/admin/plans", { error: p.error.issues[0].message }));
+  const r = await run("INSERT OR IGNORE INTO partners (name, access_code_hash) VALUES (?, ?)", [p.data.name, sha256(p.data.code)]);
+  if (!r.rowsAffected) redirect(q("/admin/plans", { error: "That access code is already in use. Choose another." }));
+  redirect(q("/admin/plans", { ok: `${p.data.name} added. Send them their access code privately.` }));
+}
+
+export async function setPartnerPlan(form: FormData) {
+  await requireAdmin();
+  const id = Number(form.get("id"));
+  if (form.get("action") === "grant") await grantPro(id, "admin");
+  else await cancelPro(id, "admin");
+  redirect(q("/admin/plans", { ok: "Employer plan updated." }));
+}
+
+export async function setGradPlus(form: FormData) {
+  await requireAdmin();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const u = await one<{ id: string; name: string }>("SELECT id, name FROM users WHERE lower(email) = ? AND onboarded = 1", [email]);
+  if (!u) redirect(q("/admin/plans", { error: "No graduate with that email." }));
+  if (form.get("action") === "grant") await grantPlus(u.id, "admin");
+  else await cancelPlus(u.id, "admin");
+  redirect(q("/admin/plans", { ok: `Plus updated for ${u.name}.` }));
 }

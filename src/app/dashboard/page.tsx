@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { all, one } from "@/lib/db";
 import { balance } from "@/lib/tokens";
-import { resumesLeftToday, sgDate, sgMonth } from "@/lib/rules";
+import { resumeLimit, resumesLeftToday, sgDate, sgMonth } from "@/lib/rules";
+import { isPlus } from "@/lib/plans";
 import { TOKENS } from "@/lib/config";
 import { Flash, PageHeader, StatusBadge, fmtDateTime } from "@/components/ui";
 
@@ -26,7 +27,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     one<{ month: string }>("SELECT month FROM community_passes WHERE user_id = ? AND month = ?", [user.id, sgMonth()]),
     all<{ company_name: string; status: string }>("SELECT company_name, status FROM funding_applications WHERE user_id = ? ORDER BY id DESC", [user.id]),
   ]);
-  const left = resumesLeftToday(resumes?.n ?? 0);
+  const plus = await isPlus(user.id);
+  const left = resumesLeftToday(resumes?.n ?? 0, plus);
 
   return (
     <>
@@ -54,7 +56,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
           <section className="card">
             <h2>Resume builder</h2>
-            <p className="mt-1 text-ink-soft">{left} of 5 builds left today</p>
+            <p className="mt-1 text-ink-soft">{left} of {resumeLimit(plus)} builds left today</p>
             <Link href="/resume" className="btn-primary mt-4">Build a resume</Link>
           </section>
 

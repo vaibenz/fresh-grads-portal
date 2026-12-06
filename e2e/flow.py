@@ -48,6 +48,11 @@ with sync_playwright() as p:
     for i in range(4):
         pg.goto(B+"/resume"); pg.click("button[type=submit]"); pg.wait_for_load_state("networkidle")
     pg.goto(B+"/resume"); pg.click("button[type=submit]"); ok(pg,"used all 5"); print("resume limit enforced")
+    # Plus: upgrade (demo billing), cap rises to 15, mentor price drops
+    pg.goto(B+"/plus"); pg.click("button:has-text('Get Plus')"); ok(pg,"Plus is active"); print("plus activated")
+    pg.goto(B+"/resume"); ok(pg,"10 of 15"); pg.click("button[type=submit]"); pg.wait_for_url("**/resume/*"); print("plus resume cap 15 ok")
+    pg.goto(B+"/mentors/1"); ok(pg,"Request session for 24 tokens"); print("plus mentor discount ok")
+    pg.goto(B+"/pricing"); ok(pg,"For employers"); pg.screenshot(path=shots+"pricing.png",full_page=True)
     # funding
     pg.goto(B+"/funding"); pg.fill("#company_name","Kopi Labs Pte Ltd"); pg.fill("#amount_sgd","50000"); pg.fill("#equity_offered_pct","10"); pg.fill("#collateral_value_sgd","30000")
     pg.fill("#pitch","Kopi Labs builds a point of sale app for hawker stalls that handles PayNow, inventory and daily sales reports, priced at ten dollars a month.")
@@ -65,8 +70,12 @@ with sync_playwright() as p:
     pg.screenshot(path=shots+"admin-funding.png",full_page=True)
     ctx.close()
     # partner
-    ctx=br.new_context(); pg=ctx.new_page(); pg.goto(B+"/partners"); pg.fill("#code","demo-partner-2026"); pg.click("button:has-text('Sign in')"); ok(pg,"graduates found")
-    print("partner sees:", re.search(r"(\d+) graduates found", pg.content()).group(1)); pg.screenshot(path=shots+"partner.png",full_page=True)
+    ctx=br.new_context(); pg=ctx.new_page(); pg.goto(B+"/partners"); pg.fill("#code","demo-partner-2026"); pg.click("button:has-text('Sign in')"); ok(pg,"found")
+    print("partner sees:", re.search(r"(\d+) graduates? found", pg.content()).group(1)); ok(pg,"of 10 reveals left")
+    assert "Tan Wei Ming" not in pg.inner_text("main"), "starter should not see names before reveal"
+    pg.click("button:has-text('Reveal name and contact')"); ok(pg,"Tan Wei Ming"); ok(pg,"9 of 10 reveals left"); print("starter reveal ok")
+    pg.click("button:has-text('Upgrade to Pro')"); ok(pg,"Pro is active"); print("employer pro ok")
+    pg.screenshot(path=shots+"partner.png",full_page=True)
     pg.goto(B+"/partners"); pg.fill("#email","hr@acme.example"); pg.fill("#organisation","Acme"); pg.click("button:has-text('Subscribe')"); ok(pg,"Subscribed"); print("subscribed")
     ctx.close()
     # grad sees refund + view log + approval

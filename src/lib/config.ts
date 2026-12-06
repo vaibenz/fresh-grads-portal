@@ -16,6 +16,22 @@ export const LIMITS = {
   GRAD_YEARS_AHEAD: 1,
 } as const;
 
+/**
+ * Paid plans. Grads stay free; Plus adds perks but never sells tokens, so the
+ * Startup Community pass still has to be earned through daily visits.
+ */
+export const PLANS = {
+  PLUS: {
+    priceSgd: 5.9,
+    days: 30,
+    resumesPerDay: 15,
+    /** Fraction knocked off mentor session prices. */
+    mentorDiscount: 0.2,
+  },
+  EMPLOYER_FREE: { revealsPerMonth: 10 },
+  EMPLOYER_PRO: { priceSgd: 99, days: 30 },
+} as const;
+
 export const TIMEZONE = "Asia/Singapore";
 
 /** Bumped whenever the talent pool consent wording changes, so the log records which text was agreed to. */

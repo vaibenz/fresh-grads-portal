@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { all, one } from "@/lib/db";
-import { resumesLeftToday, sgDate } from "@/lib/rules";
-import { LIMITS } from "@/lib/config";
+import { resumeLimit, resumesLeftToday, sgDate } from "@/lib/rules";
+import { isPlus } from "@/lib/plans";
 import { Alert, Field, Flash, PageHeader, StatusBadge, fmtDateTime } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createResume } from "./actions";
@@ -14,7 +14,8 @@ export default async function ResumePage({ searchParams }: { searchParams: Promi
   const user = await requireUser();
   const sp = await searchParams;
   const used = (await one<{ n: number }>("SELECT COUNT(*) AS n FROM resumes WHERE user_id = ? AND sg_date = ?", [user.id, sgDate()]))?.n ?? 0;
-  const left = resumesLeftToday(used);
+  const plus = await isPlus(user.id);
+  const left = resumesLeftToday(used, plus);
   const last = await one<{ input_json: string }>("SELECT input_json FROM resumes WHERE user_id = ? ORDER BY id DESC LIMIT 1", [user.id]);
   const prev = last ? (JSON.parse(last.input_json) as Record<string, string>) : {};
   const history = await all<{ id: number; target_role: string; status: string; source: string | null; created_at: string }>(
@@ -30,7 +31,8 @@ export default async function ResumePage({ searchParams }: { searchParams: Promi
           <Flash sp={sp} />
           <div className="mb-4">
             <Alert kind={left > 0 ? "info" : "warn"}>
-              You have <strong>{left}</strong> of {LIMITS.RESUMES_PER_DAY} builds left today.
+              You have <strong>{left}</strong> of {resumeLimit(plus)} builds left today.
+              {!plus && <> Need more? <Link href="/plus">Plus</Link> gives you {resumeLimit(true)} a day.</>}
             </Alert>
           </div>
           <form action={createResume} className="card">

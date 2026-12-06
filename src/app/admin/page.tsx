@@ -16,9 +16,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     (SELECT COUNT(*) FROM mentor_bookings WHERE status = 'requested') AS bookings,
     (SELECT COUNT(*) FROM funding_applications WHERE status IN ('submitted','under_review')) AS funding,
     (SELECT COUNT(*) FROM newsletter_subscribers) AS subs`);
-  const bookings = await all<{ id: number; grad: string; mentor: string; topic: string; preferred_slot: string; status: string; tokens: number }>(
-    `SELECT b.id, u.name AS grad, m.name AS mentor, b.topic, b.preferred_slot, b.status, b.tokens FROM mentor_bookings b
-     JOIN users u ON u.id = b.user_id JOIN mentors m ON m.id = b.mentor_id WHERE b.status IN ('requested','confirmed') ORDER BY b.id`,
+  const bookings = await all<{ id: number; priority: number; grad: string; mentor: string; topic: string; preferred_slot: string; status: string; tokens: number }>(
+    `SELECT b.id, b.priority, u.name AS grad, m.name AS mentor, b.topic, b.preferred_slot, b.status, b.tokens FROM mentor_bookings b
+     JOIN users u ON u.id = b.user_id JOIN mentors m ON m.id = b.mentor_id WHERE b.status IN ('requested','confirmed') ORDER BY b.priority DESC, b.id`,
   );
   const apps = await all<{ id: number; name: string; email: string; former_role: string; industry: string; years_exp: number; bio: string }>(
     "SELECT * FROM mentor_applications WHERE status = 'pending' ORDER BY id",
@@ -30,7 +30,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <PageHeader title="Admin" intro={<>Operations console. <Link href="/admin/funding">Funding applications</Link> · <Link href="/admin/newsletter">Newsletter</Link></>} />
+      <PageHeader title="Admin" intro={<>Operations console. <Link href="/admin/funding">Funding applications</Link> · <Link href="/admin/newsletter">Newsletter</Link> · <Link href="/admin/plans">Plans and employers</Link></>} />
       <div className="container-gl space-y-8 py-8">
         <Flash sp={sp} />
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -49,7 +49,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               <tbody>
                 {bookings.map((b) => (
                   <tr key={b.id}>
-                    <td>{b.id}</td><td>{b.grad}</td><td>{b.mentor}</td><td className="max-w-xs">{b.topic}</td><td>{b.preferred_slot}</td><td><StatusBadge status={b.status} /></td>
+                    <td>{b.id}</td><td>{b.grad}{b.priority ? <span className="badge ml-1 bg-brand-light text-brand-dark">Plus</span> : null}</td><td>{b.mentor}</td><td className="max-w-xs">{b.topic}</td><td>{b.preferred_slot}</td><td><StatusBadge status={b.status} /></td>
                     <td className="space-x-2 whitespace-nowrap">
                       {(b.status === "requested" ? ["confirmed", "cancelled"] : ["completed", "cancelled"]).map((s) => (
                         <form key={s} action={setBookingStatus} className="inline">

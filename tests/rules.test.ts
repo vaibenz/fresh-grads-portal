@@ -65,3 +65,31 @@ describe("deal terms", () => {
     expect(() => dealTerms(1000, 100, 0)).toThrow();
   });
 });
+
+import { extendUntil, isActive, mentorPrice, resumeLimit, revealsLeft } from "@/lib/rules";
+
+describe("paid plans", () => {
+  const now = new Date("2026-12-06T00:00:00Z");
+  it("Plus raises the resume cap and discounts mentors, never below 1 token", () => {
+    expect(resumeLimit(false)).toBe(5);
+    expect(resumeLimit(true)).toBe(15);
+    expect(resumesLeftToday(5, true)).toBe(10);
+    expect(mentorPrice(30, false)).toBe(30);
+    expect(mentorPrice(30, true)).toBe(24);
+    expect(mentorPrice(25, true)).toBe(20);
+    expect(mentorPrice(1, true)).toBe(1);
+  });
+  it("tracks expiry and stacks early renewals", () => {
+    expect(isActive(null, now)).toBe(false);
+    expect(isActive("2026-12-05T00:00:00Z", now)).toBe(false);
+    expect(isActive("2026-12-07T00:00:00Z", now)).toBe(true);
+    expect(extendUntil(null, 30, now)).toBe("2027-01-05T00:00:00.000Z");
+    expect(extendUntil("2026-12-16T00:00:00Z", 30, now)).toBe("2027-01-15T00:00:00.000Z");
+    expect(extendUntil("2026-11-01T00:00:00Z", 30, now)).toBe("2027-01-05T00:00:00.000Z");
+  });
+  it("limits Starter reveals and leaves Pro unlimited", () => {
+    expect(revealsLeft(3, false)).toBe(7);
+    expect(revealsLeft(12, false)).toBe(0);
+    expect(revealsLeft(500, true)).toBeNull();
+  });
+});

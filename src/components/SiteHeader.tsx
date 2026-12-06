@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { balance, ensureDailyGrant } from "@/lib/tokens";
+import { isPlus } from "@/lib/plans";
 
 export function Logo() {
   return (
@@ -31,6 +32,7 @@ export async function SiteHeader() {
   // The layout renders in parallel with the page, so grant here too (idempotent) before reading the balance.
   if (user?.onboarded) await ensureDailyGrant(user.id);
   const bal = user?.onboarded ? await balance(user.id) : null;
+  const plus = user?.onboarded ? await isPlus(user.id) : false;
   return (
     <header className="border-b border-line bg-white">
       <div className="container-gl flex flex-wrap items-center justify-between gap-4 py-3">
@@ -45,6 +47,13 @@ export async function SiteHeader() {
                   <span className="sr-only">Token balance:</span> {bal} tokens
                 </Link>
               )}
+              {user.onboarded ? (
+                plus ? (
+                  <Link href="/plus" className="badge bg-ink px-3 py-1 text-sm text-white no-underline">Plus</Link>
+                ) : (
+                  <Link href="/plus" className="hidden text-sm sm:inline">Get Plus</Link>
+                )
+              ) : null}
               <span className="hidden text-ink-soft sm:inline">{user.name}</span>
               <form action="/api/auth/logout" method="post">
                 <button className="btn-secondary px-3 py-1.5 text-sm">Log out</button>

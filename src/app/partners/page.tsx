@@ -32,6 +32,7 @@ export default async function Partners({ searchParams }: { searchParams: Promise
             <li>You see only what they chose to share: name, studies, headline, skills, roles wanted and a contact email.</li>
             <li>NRIC numbers and Singpass data are never shared.</li>
             <li>Each profile view is logged and visible to the graduate.</li>
+            <li>Starter partners reveal 10 graduates a month for free. Pro reveals everyone. <a href="/pricing">See pricing</a>.</li>
           </ul>
         </section>
       </div>

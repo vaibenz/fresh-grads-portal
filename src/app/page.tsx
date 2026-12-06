@@ -26,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/login" className="btn-primary px-6 py-3 text-lg">Log in with Singpass</Link>
-              <Link href="#how" className="btn-secondary px-6 py-3 text-lg">How it works</Link>
+              <Link href="/pricing" className="btn-secondary px-6 py-3 text-lg">Pricing</Link>
             </div>
           </div>
           <div className="card bg-canvas">

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type Client, type InArgs, type ResultSet, type Transaction } from "@libsql/client";
-import { SCHEMA } from "./schema";
+import { MIGRATIONS, SCHEMA } from "./schema";
 import { seed } from "./seed";
 
 let client: Client | null = null;
@@ -24,6 +24,13 @@ export async function getDb(): Promise<Client> {
   if (!ready) {
     ready = (async () => {
       await c.executeMultiple(SCHEMA);
+      for (const m of MIGRATIONS) {
+        try {
+          await c.execute(m);
+        } catch (e) {
+          if (!/duplicate column/i.test(String(e))) throw e;
+        }
+      }
       await seed(c);
     })().catch((e) => {
       ready = null;

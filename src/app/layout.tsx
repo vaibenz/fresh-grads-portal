@@ -38,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <li><Link className="text-white" href="/terms">Terms of use</Link></li>
               <li><Link className="text-white" href="/mentors/apply">Become a mentor</Link></li>
               <li><Link className="text-white" href="/partners">For employers</Link></li>
+              <li><Link className="text-white" href="/pricing">Pricing</Link></li>
             </ul>
             <p className="text-white/75">
               Blank Canvas is an independent project. It is not a Singapore Government website and is not affiliated with Singpass or GovTech.

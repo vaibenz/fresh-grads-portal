@@ -1,5 +1,5 @@
 // Pure business rules. No I/O here, so everything is unit tested in tests/rules.test.ts.
-import { LIMITS, TIMEZONE, TOKENS } from "./config";
+import { LIMITS, PLANS, TIMEZONE, TOKENS } from "./config";
 
 const ST_TABLE = "JZIHGFEDCBA";
 const FG_TABLE = "XWUTRQPNMLK";
@@ -65,8 +65,32 @@ export function canBuyCommunityPass(balance: number, alreadyHasPass: boolean): {
   return { ok: true };
 }
 
-export function resumesLeftToday(builtToday: number): number {
-  return Math.max(0, LIMITS.RESUMES_PER_DAY - builtToday);
+export function resumeLimit(plus: boolean): number {
+  return plus ? PLANS.PLUS.resumesPerDay : LIMITS.RESUMES_PER_DAY;
+}
+
+export function resumesLeftToday(builtToday: number, plus = false): number {
+  return Math.max(0, resumeLimit(plus) - builtToday);
+}
+
+/** Plus members pay less for mentor sessions; never below 1 token. */
+export function mentorPrice(rateTokens: number, plus: boolean): number {
+  return plus ? Math.max(1, Math.ceil(rateTokens * (1 - PLANS.PLUS.mentorDiscount))) : rateTokens;
+}
+
+/** A subscription is active while its end date is in the future. */
+export function isActive(until: string | null | undefined, now = new Date()): boolean {
+  return !!until && new Date(until).getTime() > now.getTime();
+}
+
+/** Renewing early stacks on top of the remaining time instead of wasting it. */
+export function extendUntil(current: string | null | undefined, days: number, now = new Date()): string {
+  const base = isActive(current, now) ? new Date(current!) : now;
+  return new Date(base.getTime() + days * 86_400_000).toISOString();
+}
+
+export function revealsLeft(usedThisMonth: number, pro: boolean): number | null {
+  return pro ? null : Math.max(0, PLANS.EMPLOYER_FREE.revealsPerMonth - usedThisMonth);
 }
 
 /** Deal maths shown to reviewers on funding applications. */
