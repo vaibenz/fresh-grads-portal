@@ -40,7 +40,7 @@ The footer states that this is not a government website, since only agencies may
 | App | Next.js 15, React 19, TypeScript, Tailwind | Free |
 | Hosting | Vercel Hobby | Free (Hobby is for non commercial use; Pro is US$20 a month) |
 | Database | SQLite locally, Turso (hosted libSQL) in production | Free tier |
-| AI | OpenAI `gpt-4o-mini` (configurable) | Well under one cent per resume |
+| AI | Google Gemini free tier, or OpenAI `gpt-4o-mini` | Free (Gemini, rate limited) or well under one cent per resume |
 | Email | Resend | Free tier |
 | Domain | Any `.com` | About US$12 a year |
 
@@ -65,7 +65,7 @@ Open http://localhost:3000 and click **Log in with Singpass**. In mock mode you 
 
 Employer portal: go to `/partners` and use the access code `demo-partner-2026`.
 
-To turn on AI resumes, copy `.env.example` to `.env.local` and set `OPENAI_API_KEY`. Keys live only in environment variables and are never committed.
+To turn on AI resumes, copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` (free tier) or `OPENAI_API_KEY`. Keys live only in environment variables and are never committed.
 
 ## Tests
 
@@ -84,7 +84,7 @@ python3 e2e/flow.py                     # in another
 ## Deploy (free)
 
 1. Import the repo on [Vercel](https://vercel.com/new).
-2. No variables are needed for the demo: the session secret and NRIC pepper are generated once and kept in the database. Add `OPENAI_API_KEY` if you want AI resumes.
+2. No variables are needed for the demo: the session secret and NRIC pepper are generated once and kept in the database. Add `GEMINI_API_KEY` (free) or `OPENAI_API_KEY` if you want AI resumes.
 3. Add the Turso integration from Vercel's Storage tab so data persists. Without it the demo still runs, but data resets whenever the server sleeps.
 
 With `SINGPASS_MODE` unset the site runs in demo mode: a banner says so, logins use the test personas above, and the demo admin and employer code are enabled.

@@ -15,7 +15,7 @@ export default function Privacy() {
         </section>
         <section className="card space-y-3">
           <h2>How we use it</h2>
-          <p>To run your account, process bookings and registrations, build your resumes and assess funding applications. Resume notes are sent to our AI provider (OpenAI) to generate your resume; your email and phone number are removed before sending.</p>
+          <p>To run your account, process bookings and registrations, build your resumes and assess funding applications. Resume notes are sent to our AI provider (Google Gemini or OpenAI) to generate your resume; your email and phone number are removed before sending. On a provider's free tier, the provider may use this text to improve its services.</p>
         </section>
         <section className="card space-y-3">
           <h2>Sharing with employers</h2>

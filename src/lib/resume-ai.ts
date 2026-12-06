@@ -32,17 +32,40 @@ Rules:
 - Use British spelling (Singapore convention).
 Return JSON matching: {"summary": string (2 sentences), "education":[{"heading","subheading","bullets":[]}], "experience":[...same], "projects":[...same], "skills":[{"category","items"}]}.`;
 
-/** Calls OpenAI when OPENAI_API_KEY is set; otherwise falls back to a deterministic template. */
+/**
+ * Any OpenAI-compatible chat API works. Google Gemini has a free tier and an
+ * OpenAI-compatible endpoint, so GEMINI_API_KEY is checked first.
+ */
+function provider(): { url: string; key: string; model: string } | null {
+  if (process.env.GEMINI_API_KEY) {
+    return {
+      url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      key: process.env.GEMINI_API_KEY,
+      model: process.env.GEMINI_MODEL ?? "gemini-3.8-flash",
+    };
+  }
+  if (process.env.OPENAI_API_KEY) {
+    return { url: "https://api.openai.com/v1/chat/completions", key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL ?? "gpt-4o-mini" };
+  }
+  return null;
+}
+
+/** Some models wrap JSON in markdown fences; strip them before parsing. */
+function parseJson(text: string): unknown {
+  return JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
+}
+
+/** Calls the configured AI provider; otherwise falls back to a deterministic template. */
 export async function buildResume(input: ResumeInput): Promise<{ output: ResumeOutput; source: "ai" | "template" }> {
-  const key = process.env.OPENAI_API_KEY;
-  if (key) {
+  const ai = provider();
+  if (ai) {
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const res = await fetch(ai.url, {
         method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${ai.key}`, "Content-Type": "application/json" },
         signal: AbortSignal.timeout(45_000),
         body: JSON.stringify({
-          model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
+          model: ai.model,
           temperature: 0.3,
           max_tokens: 1800,
           response_format: { type: "json_object" },
@@ -54,12 +77,12 @@ export async function buildResume(input: ResumeInput): Promise<{ output: ResumeO
       });
       if (res.ok) {
         const data = (await res.json()) as { choices: { message: { content: string } }[] };
-        const parsed = ResumeOutput.safeParse(JSON.parse(data.choices[0].message.content));
+        const parsed = ResumeOutput.safeParse(parseJson(data.choices[0].message.content));
         if (parsed.success) return { output: parsed.data, source: "ai" };
       }
-      console.error("OpenAI resume generation failed, using template", res.status);
+      console.error("AI resume generation failed, using template", res.status);
     } catch (e) {
-      console.error("OpenAI resume generation error, using template", e);
+      console.error("AI resume generation error, using template", e);
     }
   }
   return { output: templateResume(input), source: "template" };
