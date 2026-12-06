@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { mode } from "@/lib/singpass";
 import { Alert } from "@/components/ui";
 
-export const metadata = { title: "Mock Singpass (development)" };
+export const metadata = { title: "Mock Singpass (demo)" };
 
 const PERSONAS = [
   { nric: "S9912345A", name: "Tan Wei Ming", note: "Singapore Citizen" },
@@ -18,7 +18,7 @@ export default async function MockSingpass({ searchParams }: { searchParams: Pro
   return (
     <div className="container-gl max-w-xl py-10">
       <div className="card">
-        <p className="badge mb-3 bg-warn-light text-warn">Development only</p>
+        <p className="badge mb-3 bg-warn-light text-warn">Demo only</p>
         <h1 className="text-2xl">Mock Singpass login</h1>
         <p className="mt-2 text-ink-soft">
           This page stands in for Singpass while the app runs with <code>SINGPASS_MODE=mock</code>. All identities below are fictional test data.
