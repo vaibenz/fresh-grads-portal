@@ -36,16 +36,18 @@ Return JSON matching: {"summary": string (2 sentences), "education":[{"heading",
  * Any OpenAI-compatible chat API works. Google Gemini has a free tier and an
  * OpenAI-compatible endpoint, so GEMINI_API_KEY is checked first.
  */
-function provider(): { url: string; key: string; model: string } | null {
+function provider(): { url: string; key: string; model: string; extra: Record<string, unknown> } | null {
   if (process.env.GEMINI_API_KEY) {
     return {
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
       key: process.env.GEMINI_API_KEY,
       model: process.env.GEMINI_MODEL ?? "gemini-3.8-flash",
+      // Gemini "thinks" by default, which made resumes time out. Low effort is plenty for rewriting notes.
+      extra: { reasoning_effort: "low" },
     };
   }
   if (process.env.OPENAI_API_KEY) {
-    return { url: "https://api.openai.com/v1/chat/completions", key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL ?? "gpt-4o-mini" };
+    return { url: "https://api.openai.com/v1/chat/completions", key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL ?? "gpt-4o-mini", extra: { max_tokens: 1800, temperature: 0.3 } };
   }
   return null;
 }
@@ -63,11 +65,11 @@ export async function buildResume(input: ResumeInput): Promise<{ output: ResumeO
       const res = await fetch(ai.url, {
         method: "POST",
         headers: { Authorization: `Bearer ${ai.key}`, "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(45_000),
+        // The page allows 60s (maxDuration); leave a few seconds to save the result.
+        signal: AbortSignal.timeout(52_000),
         body: JSON.stringify({
           model: ai.model,
-          temperature: 0.3,
-          max_tokens: 1800,
+          ...ai.extra,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: SYSTEM },
