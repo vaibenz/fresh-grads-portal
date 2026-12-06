@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
+import { mode } from "@/lib/singpass";
 
 export const metadata: Metadata = {
   title: { default: "Blank Canvas", template: "%s | Blank Canvas" },
@@ -15,6 +16,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">
           Skip to main content
         </a>
+        {mode === "mock" && (
+          <div className="bg-warn-light text-center text-sm text-ink" role="note">
+            <p className="container-gl py-2">
+              <strong>Demo site.</strong> Login uses fictional test identities, not real Singpass. Employer demo code: <code>demo-partner-2026</code>
+            </p>
+          </div>
+        )}
         <SiteHeader />
         <main id="main" className="flex-1 pb-16">
           {children}

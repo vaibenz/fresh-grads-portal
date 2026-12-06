@@ -10,8 +10,10 @@ let ready: Promise<void> | null = null;
 function rawClient(): Client {
   if (!client) {
     client = createClient({
-      url: process.env.DATABASE_URL ?? "file:blankcanvas.db",
-      authToken: process.env.DATABASE_AUTH_TOKEN,
+      // TURSO_* names are what the Vercel Turso integration sets. On Vercel with no database
+      // configured, fall back to /tmp so a demo still runs (data resets when the server sleeps).
+      url: process.env.DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? (process.env.VERCEL ? "file:/tmp/blankcanvas.db" : "file:blankcanvas.db"),
+      authToken: process.env.DATABASE_AUTH_TOKEN ?? process.env.TURSO_AUTH_TOKEN,
     });
   }
   return client;

@@ -5,9 +5,10 @@ import { setUserSession, takeOidcState } from "@/lib/session";
 import { isCitizenOrPr, maskNric, nricFromSingpassSub } from "@/lib/rules";
 import { hashNric } from "@/lib/crypto";
 import { one, run } from "@/lib/db";
+import { mode } from "@/lib/singpass";
 
 function adminNrics(): Set<string> {
-  const raw = process.env.ADMIN_NRICS ?? (process.env.NODE_ENV === "production" ? "" : "S7712345H");
+  const raw = process.env.ADMIN_NRICS ?? (mode === "mock" ? "S7712345H" : "");
   return new Set(raw.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 }
 

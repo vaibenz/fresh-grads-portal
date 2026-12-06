@@ -40,7 +40,7 @@ export async function seed(c: Client) {
     });
   }
 
-  const demoCode = process.env.PARTNER_DEMO_CODE ?? (process.env.NODE_ENV === "production" ? null : "demo-partner-2026");
+  const demoCode = process.env.PARTNER_DEMO_CODE ?? ((process.env.SINGPASS_MODE ?? "mock") === "mock" ? "demo-partner-2026" : null);
   if (demoCode) {
     await c.execute({
       sql: "INSERT OR IGNORE INTO partners (name, access_code_hash) VALUES (?, ?)",

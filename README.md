@@ -78,6 +78,14 @@ npm run build && npm start -- -p 3100   # in one terminal
 python3 e2e/flow.py                     # in another
 ```
 
+## Deploy (free)
+
+1. Import the repo on [Vercel](https://vercel.com/new).
+2. Add environment variables `SESSION_SECRET` and `NRIC_PEPPER` (each from `openssl rand -hex 32`), plus `OPENAI_API_KEY` if you want AI resumes.
+3. Add the Turso integration from Vercel's Storage tab so data persists. Without it the demo still runs, but data resets whenever the server sleeps.
+
+With `SINGPASS_MODE` unset the site runs in demo mode: a banner says so, logins use the test personas above, and the demo admin and employer code are enabled.
+
 ## Going live with Singpass
 
 1. Register a business (you need a UEN) and apply as a Relying Party on the Singpass Developer Portal. Check the current private sector fees there.
