@@ -47,9 +47,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
         <h2 className="text-2xl">What you can do</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
-            <li key={f.title} className="card">
-              <h3>{f.title}</h3>
-              <p className="mt-2 text-ink-soft">{f.body}</p>
+            <li key={f.title}>
+              <Link href={f.href} className="card group flex h-full flex-col text-ink no-underline transition hover:border-brand hover:no-underline hover:shadow-md">
+                <h3 className="group-hover:text-brand">{f.title}</h3>
+                <p className="mt-2 flex-1 text-ink-soft">{f.body}</p>
+                <span className="mt-4 text-sm font-semibold text-brand" aria-hidden="true">Open &rsaquo;</span>
+              </Link>
             </li>
           ))}
         </ul>
