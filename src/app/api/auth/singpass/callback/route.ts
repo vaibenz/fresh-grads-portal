@@ -36,7 +36,7 @@ export async function GET(req: Request) {
     return fail("Blank Canvas is open to Singapore Citizens and Permanent Residents only. FIN holders are not eligible.");
   }
 
-  const hash = hashNric(nric);
+  const hash = await hashNric(nric);
   const role = adminNrics().has(nric) ? "admin" : "grad";
   let user = await one<{ id: string; onboarded: number }>("SELECT id, onboarded FROM users WHERE nric_hash = ?", [hash]);
   if (!user) {

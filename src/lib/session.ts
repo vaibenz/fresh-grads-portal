@@ -1,25 +1,24 @@
 import "server-only";
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
+import { secret } from "./secrets";
 
 const USER_COOKIE = "gl_session";
 const PARTNER_COOKIE = "gl_partner";
 const OIDC_COOKIE = "gl_oidc";
 
-function key(): Uint8Array {
-  const s = process.env.SESSION_SECRET;
-  if (!s && process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET must be set in production");
-  return new TextEncoder().encode(s ?? "dev-only-session-secret-at-least-32-chars!!");
+async function key(): Promise<Uint8Array> {
+  return new TextEncoder().encode(await secret("session"));
 }
 
 export async function sign(payload: JWTPayload, ttl: string): Promise<string> {
-  return new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(ttl).sign(key());
+  return new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(ttl).sign(await key());
 }
 
 export async function verify<T extends JWTPayload>(token: string | undefined): Promise<T | null> {
   if (!token) return null;
   try {
-    return (await jwtVerify<T>(token, key(), { algorithms: ["HS256"] })).payload;
+    return (await jwtVerify<T>(token, await key(), { algorithms: ["HS256"] })).payload;
   } catch {
     return null;
   }

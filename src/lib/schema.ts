@@ -2,6 +2,11 @@
 export const SCHEMA = `
 PRAGMA foreign_keys = ON;
 
+CREATE TABLE IF NOT EXISTS app_secrets (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   nric_hash TEXT NOT NULL UNIQUE,          -- HMAC-SHA256(NRIC, pepper); the raw NRIC is never stored
